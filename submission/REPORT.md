@@ -3,7 +3,7 @@
 Nhóm: Huỳnh Văn Cường · Máy: Colab (train T4; CP4 serve CPU vì phiên không cấp GPU) · Adapter: live do nhóm train
 Đường: LogiX · Model: Qwen3-0.6B
 Repo: K5-L3B-Track3-Day21-HuynhVanCuong-2A202603866-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: (dán Drive/HF sau khi upload) · Công cụ AI đã dùng: Cursor
+Link adapter / GGUF: https://drive.google.com/file/d/11LblOUFzXzBWSRF9-F4Ef-PuWzWtNphS/view?usp=sharing · Công cụ AI đã dùng: Cursor
 
 ## 1 · Mask audit
 Loss chỉ tính trên quyết định cuối (`<tool_call>…</tool_call><|im_end|>`, 37/1194 token). Tool result và phần context bị loại vì đó là lời môi trường; train lên chúng sẽ dạy model tự bịa observation.
