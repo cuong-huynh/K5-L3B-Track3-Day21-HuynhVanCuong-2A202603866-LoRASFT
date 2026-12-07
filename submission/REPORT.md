@@ -1,34 +1,35 @@
 # LAB 21 · Báo cáo (1 trang)
 
-Nhóm: [điền tên thành viên] · Máy: [điền: Colab T4 / GPU / Mac / CPU] · Adapter: [điền: live do nhóm train / recorded của GV]
-Đường: [điền: LogiX / tự do: dữ liệu của nhóm, benchmark của nhóm, hay cả hai] · Model: [điền: Qwen3-0.6B hoặc model nhóm chọn]
-Repo: [điền tên repo theo SUBMISSION.md] · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: [điền link HF hoặc Drive] · Công cụ AI đã dùng: [điền, hoặc "không"]
+Nhóm: Huỳnh Văn Cường · Máy: Colab (train T4; CP4 serve CPU vì phiên không cấp GPU) · Adapter: live do nhóm train
+Đường: LogiX · Model: Qwen3-0.6B
+Repo: K5-L3B-Track3-Day21-HuynhVanCuong-2A202603866-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
+Link adapter / GGUF: (dán Drive/HF sau khi upload) · Công cụ AI đã dùng: Cursor
 
 ## 1 · Mask audit
-[viết 2–3 câu: phần nào được tính loss, phần nào bị loại, vì sao]
+Loss chỉ tính trên quyết định cuối (`<tool_call>…</tool_call><|im_end|>`, 37/1194 token). Tool result và phần context bị loại vì đó là lời môi trường; train lên chúng sẽ dạy model tự bịa observation.
 
 ## 2 · Train
-Config: [điền r, α, target modules, lr, epochs] · rows: [số] · thời gian: [số] phút.
-[viết 1–2 câu: loss nói gì, và vì sao không dùng nó để kết luận]
+Config: r=16, α=32, target all-linear, lr=2e-4, epochs=1 · rows: 1040 · thời gian: 12 phút.
+Loss trên train giảm mạnh qua các step, nhưng chỉ cho biết model bắt chước token supervised; kết luận thắng/thua phải lấy từ pass^k trên dev (bước 3), không chọn adapter theo loss.
 
-## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = [số])
+## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = 3)
 
 | | prompt | pass^k | tokens / solved |
 |---|---|---|---|
-| base (prompt tốt nhất) | [điền mode] | [số] | [số] |
-| adapted | zero | [số] | [số] |
-| regression: contract còn lại | base → adapted | [số] → [số] | |
+| base (prompt tốt nhất) | few | 0.25 | 13025 |
+| adapted | zero | 0.9667 | 3423 |
+| regression: contract còn lại | base → adapted | 0.1833 → 0.25 | |
 
-Kết luận: [viết: train có thắng prompt mạnh nhất không, trên contract nào, đổi lại cái gì]
+Kết luận: trên contract tool, adapted zero-shot thắng rõ base few-shot (0.9667 vs 0.25) và dùng ít token hơn mỗi task giải được. Regression SQL không tụt — adapted còn nhỉnh hơn base (0.25 vs 0.1833), nên adapter không làm hỏng contract không được train.
 
 ## 4 · Export
 | file | MB | pass^k |
 |---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
+| trước export (HF) | — | 0.90 |
+| n21-f16.gguf | 1198.2 | 0.90 |
+| n21-Q4_K_M.gguf | 396.7 | 0.90 |
 
-[viết 1–2 câu: export có làm mất gì không? template có nằm trong GGUF không?]
+Chạy `4_export.py --limit 10 --quants Q4_K_M` trên Colab CPU; template trong GGUF: yes; cùng task IDs. Round-trip giữ pass^k = 0.90 (f16 và Q4), format 1.0 — quantize Q4 (~397 MB) không làm tụt điểm trên slice này.
 
 ## 5 · Điều chúng tôi chưa chắc
-[viết: giới hạn của phép đo: số task, k, một seed, máy khác nhau …]
+CP3 đo 60 task/contract; CP4 re-eval chỉ 10 task (limit) trên CPU. Pass^k cao có thể nhạy phân bố LogiX và nhiệt độ 0.7; đổi seed/máy hoặc full 60 task sau quantize có thể lệch nhẹ.
