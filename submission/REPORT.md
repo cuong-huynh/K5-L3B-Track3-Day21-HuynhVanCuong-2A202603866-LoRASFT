@@ -17,10 +17,10 @@ Loss trên train giảm mạnh qua các step, nhưng chỉ cho biết model bắ
 | | prompt | pass^k | tokens / solved |
 |---|---|---|---|
 | base (prompt tốt nhất) | few | 0.25 | 13025 |
-| adapted | zero | 0.9667 | 3423 |
+| adapted | zero | 0.97 | 3423 |
 | regression: contract còn lại | base → adapted | 0.1833 → 0.25 | |
 
-Kết luận: trên contract tool, adapted zero-shot thắng rõ base few-shot (0.9667 vs 0.25) và dùng ít token hơn mỗi task giải được. Regression SQL không tụt — adapted còn nhỉnh hơn base (0.25 vs 0.1833), nên adapter không làm hỏng contract không được train.
+Kết luận: trên contract tool, adapted zero-shot thắng rõ base few-shot (0.97 vs 0.25; raw 0.9667) và dùng ít token hơn mỗi task giải được. Regression SQL không tụt — adapted còn nhỉnh hơn base (0.25 vs 0.1833), nên adapter không làm hỏng contract không được train.
 
 ## 4 · Export
 | file | MB | pass^k |
